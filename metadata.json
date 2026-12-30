@@ -1,0 +1,6 @@
+{
+  "name": "Lattice",
+  "description": "Minimalist interactive learning platform for Rust systems programming and ROS 2 robotics engineering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

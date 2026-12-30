@@ -1,0 +1,17 @@
+{
+  "name": "robotjaol-rust — Rust & ROS 2 Engineering",
+  "short_name": "robotjaol-rust",
+  "description": "Minimalist local-first learning platform for Rust and ROS 2.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0057d9",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
