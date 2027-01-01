@@ -10,7 +10,8 @@ import {
   Terminal,
 } from 'lucide-react';
 import {
-  EXERCISES_PER_TRACK,
+  EXERCISES_BY_TRACK,
+  TOTAL_EXERCISES,
   countExercisesInBank,
   sampleDrillSession,
 } from '../data/exerciseBank';
@@ -148,7 +149,7 @@ export function PracticePage({ initialTrack }: { initialTrack?: TrackId }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [canCheck, checkedState, exercise, handleCheck, handleNext]);
 
-  const totalAllTracks = EXERCISES_PER_TRACK * 3;
+  const totalAllTracks = TOTAL_EXERCISES;
 
   return (
     <div className="space-y-6">
@@ -190,21 +191,21 @@ export function PracticePage({ initialTrack }: { initialTrack?: TrackId }) {
               label: 'Rust Systems',
               shortLabel: 'Rust',
               icon: <Terminal className="w-4 h-4" strokeWidth={1.75} />,
-              count: EXERCISES_PER_TRACK,
+              count: EXERCISES_BY_TRACK.rust,
             },
             {
               id: 'ros2',
               label: 'ROS 2 Robotics',
               shortLabel: 'ROS 2',
               icon: <Cpu className="w-4 h-4" strokeWidth={1.75} />,
-              count: EXERCISES_PER_TRACK,
+              count: EXERCISES_BY_TRACK.ros2,
             },
             {
               id: 'integrated',
               label: 'Integrated',
               shortLabel: 'Capstone',
               icon: <Layers className="w-4 h-4" strokeWidth={1.75} />,
-              count: EXERCISES_PER_TRACK,
+              count: EXERCISES_BY_TRACK.integrated,
             },
           ]}
         />

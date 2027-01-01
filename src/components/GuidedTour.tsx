@@ -58,8 +58,8 @@ const TOUR_STEPS: TourStep[] = [
     route: { page: 'practice', track: 'rust' },
     selector: '[data-tour="practice-controls"]',
     eyebrow: 'Infinite Drills',
-    title: '4,500+ exercises, zero hearts',
-    body: 'Hearts are gone. Drill 1,500+ unique parametric exercises per track across 5 formats (quiz, output trace, fill-blank, debugging, line assembly). Every check fires a floating glass spring overlay.',
+    title: '8,000+ exercises, zero hearts',
+    body: 'Hearts are gone. Drill 5,000+ Rust exercises, 1,500+ ROS 2 exercises, and 1,500+ Integrated exercises across 5 formats (quiz, output trace, fill-blank, debugging, line assembly). Every check fires a floating glass spring overlay.',
     spec: 'Combo & XP only · Shortcut: G then Q',
   },
   {

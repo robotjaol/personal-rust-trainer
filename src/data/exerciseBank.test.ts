@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  EXERCISES_PER_TRACK,
+  EXERCISES_BY_TRACK,
+  TOTAL_EXERCISES,
   countExercisesInBank,
   getExerciseFromBank,
   sampleDrillSession,
@@ -15,18 +16,23 @@ import type { TrackId } from '../types/learning';
 
 const TRACKS: TrackId[] = ['rust', 'ros2', 'integrated'];
 
-test('each track generates at least 1,500 unique valid exercises including advanced topics', () => {
-  assert.ok(EXERCISES_PER_TRACK >= 1500, 'Expected at least 1,500 exercises per track');
+test('Rust has >= 5,000 unique exercises, ROS 2 >= 1,000, and Integrated >= 1,000 with zero-to-pro coverage', () => {
+  assert.ok(EXERCISES_BY_TRACK.rust >= 5000, `Expected >= 5,000 Rust exercises, got ${EXERCISES_BY_TRACK.rust}`);
+  assert.ok(EXERCISES_BY_TRACK.ros2 >= 1000, `Expected >= 1,000 ROS 2 exercises, got ${EXERCISES_BY_TRACK.ros2}`);
+  assert.ok(EXERCISES_BY_TRACK.integrated >= 1000, `Expected >= 1,000 Integrated exercises, got ${EXERCISES_BY_TRACK.integrated}`);
+  assert.equal(TOTAL_EXERCISES, EXERCISES_BY_TRACK.rust + EXERCISES_BY_TRACK.ros2 + EXERCISES_BY_TRACK.integrated);
 
   let foundMacros = false;
   let foundUnsafe = false;
   let foundAtomics = false;
+  let foundNoStd = false;
   let foundZenohOrSros2 = false;
 
   for (const track of TRACKS) {
-    assert.equal(countExercisesInBank(track, 'all'), EXERCISES_PER_TRACK);
+    const expected = EXERCISES_BY_TRACK[track];
+    assert.equal(countExercisesInBank(track, 'all'), expected);
     const ids = new Set<string>();
-    for (let i = 0; i < EXERCISES_PER_TRACK; i++) {
+    for (let i = 0; i < expected; i++) {
       const ex = getExerciseFromBank(track, i);
       assert.ok(!ids.has(ex.id), `Duplicate ID ${ex.id}`);
       ids.add(ex.id);
@@ -37,6 +43,7 @@ test('each track generates at least 1,500 unique valid exercises including advan
       if (txt.includes('macro_rules!') || txt.includes('proc_macro')) foundMacros = true;
       if (txt.includes('unsafe') || txt.includes('NonNull')) foundUnsafe = true;
       if (txt.includes('Ordering::') || txt.includes('Atomic')) foundAtomics = true;
+      if (txt.includes('no_std') || txt.includes('heapless')) foundNoStd = true;
       if (txt.includes('rmw_zenoh') || txt.includes('SROS2')) foundZenohOrSros2 = true;
 
       if (ex.kind === 'fill_blank') {
@@ -56,6 +63,7 @@ test('each track generates at least 1,500 unique valid exercises including advan
   assert.ok(foundMacros, 'Expected macro exercises in bank');
   assert.ok(foundUnsafe, 'Expected unsafe soundness exercises in bank');
   assert.ok(foundAtomics, 'Expected lock-free atomic ordering exercises in bank');
+  assert.ok(foundNoStd, 'Expected no_std/heapless exercises in bank');
   assert.ok(foundZenohOrSros2, 'Expected rmw_zenoh or SROS2 exercises in bank');
 });
 

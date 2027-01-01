@@ -16,7 +16,7 @@ import {
   Shuffle,
   Terminal,
 } from 'lucide-react';
-import { EXERCISES_PER_TRACK } from '../data/exerciseBank';
+import { getTrackExerciseCount } from '../data/exerciseBank';
 import { ALL_LESSONS, getLessonsByTrack, TRACK_META } from '../data/curriculum';
 import { computeTrackProgress, isLessonUnlocked } from '../engine/progression';
 import { useApp } from '../state/AppContext';
@@ -177,7 +177,7 @@ export function PathsPage({ initialTrack }: { initialTrack?: TrackId }) {
             onClick={() => navigate({ page: 'practice', track: activeTrack })}
           >
             <Shuffle className="w-3.5 h-3.5" strokeWidth={1.75} />
-            <span>Practice Drill ({EXERCISES_PER_TRACK.toLocaleString()}+)</span>
+            <span>Practice Drill ({getTrackExerciseCount(activeTrack).toLocaleString()}+)</span>
           </Button>
         </div>
       </section>

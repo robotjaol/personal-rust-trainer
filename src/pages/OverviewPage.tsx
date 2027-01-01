@@ -1,6 +1,6 @@
 import { ArrowRight, Bookmark, Code2, Cpu, FolderKanban, RotateCcw, Shuffle } from 'lucide-react';
 import { ALL_LESSONS, getLessonById, TRACK_META } from '../data/curriculum';
-import { EXERCISES_PER_TRACK } from '../data/exerciseBank';
+import { TOTAL_EXERCISES } from '../data/exerciseBank';
 import { MINI_PROJECTS } from '../data/miniProjects';
 import {
   computeOverallMastery,
@@ -355,7 +355,7 @@ export function OverviewPage() {
               <div className="flex-1 min-w-0">
                 <p className="text-[14px] font-medium text-ink">Practice Drills</p>
                 <p className="text-[12.5px] text-ink-muted truncate">
-                  {(EXERCISES_PER_TRACK * 3).toLocaleString()}+ unlimited exercises across 5 formats
+                  {TOTAL_EXERCISES.toLocaleString()}+ unlimited exercises across 5 formats
                 </p>
               </div>
               <ArrowRight className="w-4 h-4 text-ink-muted shrink-0 transition-transform duration-200 group-hover:translate-x-1" strokeWidth={1.75} />

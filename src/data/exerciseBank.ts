@@ -1,13 +1,27 @@
 import type { Exercise, ExerciseKind, MasteryDimension, TrackId } from '../types/learning';
 
 /**
- * Deterministic, zero-bloat parametric exercise bank generating 1,500+ unique,
- * technically accurate exercises per learning track (4,500+ total exercises),
- * including custom macros, unsafe soundness, lock-free atomics, zero-copy DDS,
- * SROS2, rmw_zenoh, and Nav2 Behavior Trees.
+ * Deterministic, zero-bloat parametric exercise bank generating:
+ * - 5,000 unique Rust exercises (absolute-zero syntax through unsafe, atomics & no_std)
+ * - 1,500 unique ROS 2 exercises (Humble/Iron/Jazzy, DDS QoS, TF2, Zenoh, SROS2, Nav2)
+ * - 1,500 unique Integrated Rust + ROS 2 exercises
+ * = 8,000 total unique interactive exercises.
  */
 
-export const EXERCISES_PER_TRACK = 1500;
+export const EXERCISES_BY_TRACK: Record<TrackId, number> = {
+  rust: 5000,
+  ros2: 1500,
+  integrated: 1500,
+};
+
+export const EXERCISES_PER_TRACK = EXERCISES_BY_TRACK.ros2;
+
+export const TOTAL_EXERCISES =
+  EXERCISES_BY_TRACK.rust + EXERCISES_BY_TRACK.ros2 + EXERCISES_BY_TRACK.integrated;
+
+export function getTrackExerciseCount(track: TrackId): number {
+  return EXERCISES_BY_TRACK[track];
+}
 
 export interface DrillFilter {
   track: TrackId;
@@ -146,12 +160,30 @@ const ROS2_ADVANCED_TOPICS = [
   { topic: 'RateController', q: 'Why wrap `ComputePathToPose` inside a `RateController` (e.g., 1 Hz) in Nav2?', a: 'Prevents expensive global planning from starving the 20 Hz local controller', b: 'Disables obstacle inflation', c: 'Reverses TF2 frames', why: 'Throttling global replanning preserves smooth local trajectory tracking.' },
 ];
 
+const RUST_ZERO_TO_PRO_BANK = [
+  { topic: 'fn main() syntax', q: 'Which macro prints formatted text followed by a newline in Rust?', a: 'println!', b: 'println', c: 'printf()', why: 'The trailing `!` marks a compile-time macro that validates `{}` format placeholders.' },
+  { topic: 'Mutability', q: 'Which keyword makes a `let` variable binding mutable in place?', a: 'mut', b: 'var', c: 'let_edit', why: 'Rust bindings are immutable by default; `let mut` opts into mutation explicitly.' },
+  { topic: 'Shadowing', q: 'Can shadowing (`let x = ...; let x = ...;`) change the type of `x`?', a: 'Yes — it creates a brand-new binding with its own type', b: 'No — types are frozen forever across scopes', c: 'Only inside `unsafe` blocks', why: 'Shadowing binds a new variable rather than mutating existing storage.' },
+  { topic: 'Inclusive range', q: 'Which range syntax iterates through `0, 1, 2, 3, 4` inclusive?', a: '0..=4', b: '0..4', c: '0...4', why: '`..=` includes the upper bound while `..` stops before it.' },
+  { topic: 'Tail expression', q: 'Why does adding `;` to the last line of `fn f() -> i32 { 5; }` fail to compile?', a: '`;` turns the expression into a statement returning unit `()`', b: 'Integers cannot be returned from functions', c: 'Rust forbids single-line functions', why: 'Omit `;` on the final expression (or use explicit `return`) to return its value.' },
+  { topic: 'Tuple vs Array', q: 'Which compound type holds values of DIFFERENT types on the stack?', a: 'Tuple — e.g. `(i32, f64, bool)`', b: 'Array — e.g. `[f64; 3]`', c: 'Slice — e.g. `&[u8]`', why: 'Arrays and slices are homogeneous; tuples group mixed fixed-length types.' },
+  { topic: 'UTF-8 strings', q: 'Why does `s[0]` fail to compile for a Rust `String` or `&str`?', a: 'UTF-8 characters have variable byte widths (1–4 bytes)', b: 'Strings are stored only on disk', c: 'Rust has no zero-based indexing', why: 'Use `.chars()` for Unicode scalar values or `.bytes()` for raw UTF-8 bytes.' },
+  { topic: 'HashMap entry API', q: 'Which method inserts a default value only if a key is absent in one lookup?', a: 'map.entry(k).or_insert(0)', b: 'map.get(k).unwrap()', c: 'map.contains_key(k)', why: 'The `entry()` API hashes the key once and returns `&mut V`.' },
+  { topic: 'Crate visibility', q: 'Which visibility modifier shares an item across the current crate without exposing it externally?', a: 'pub(crate)', b: 'pub(global)', c: 'internal', why: '`pub(crate)` limits visibility strictly inside the crate boundary.' },
+  { topic: 'From / Into', q: 'Implementing `From<A> for B` automatically grants which companion trait?', a: 'Into<B> for A', b: 'Copy for B', c: 'Drop for A', why: 'The standard library ships a blanket `impl<T, U> Into<U> for T where U: From<T>`.' },
+  { topic: 'Unit tests', q: 'Which attribute excludes a test module from production release binaries?', a: '#[cfg(test)]', b: '#[release(off)]', c: '#[no_prod]', why: '`#[cfg(test)]` compiles the module only when running `cargo test`.' },
+  { topic: 'Pin & futures', q: 'Why does `Future::poll` require `Pin<&mut Self>`?', a: 'Prevents moving self-referential async state machines after polling', b: 'Forces every future onto a separate OS thread', c: 'Disables lifetimes inside `async fn`', why: 'Local borrows held across `.await` become internal pointers that must stay fixed in memory.' },
+  { topic: 'no_std firmware', q: 'What remains available when a crate enables `#![no_std]`?', a: 'The `core` crate (ownership, slices, Result, iterators, atomics)', b: 'TCP sockets and OS filesystems', c: 'Unbounded heap threads', why: '`#![no_std]` drops OS-dependent `std` while preserving all core Rust guarantees.' },
+  { topic: 'heapless::Vec', q: 'Why use `heapless::Vec<u8, 64>` in a 1 kHz microcontroller interrupt?', a: 'Fixed stack capacity guarantees zero heap allocation jitter or OOM', b: 'It grows dynamically past chip RAM', c: 'It disables bounds checks silently', why: 'Embedded real-time ISRs require deterministic bounded memory footprints.' },
+];
+
 function generateRustExercise(idx: number): Exercise {
-  const mode = idx % 6;
+  const mode = idx % 8;
   const intT = RUST_INT_TYPES[idx % RUST_INT_TYPES.length];
   const m = RUST_STD_METHODS[idx % RUST_STD_METHODS.length];
   const lib = RUST_LIBS[(idx * 3 + Math.floor(idx / 5)) % RUST_LIBS.length];
   const adv = RUST_SYSTEMS_ADVANCED[(idx * 5 + Math.floor(idx / 6)) % RUST_SYSTEMS_ADVANCED.length];
+  const z2p = RUST_ZERO_TO_PRO_BANK[(idx * 3 + Math.floor(idx / 8)) % RUST_ZERO_TO_PRO_BANK.length];
   const v = RUST_VARS[(idx * 7) % RUST_VARS.length];
   const nA = (idx % 17) + 2;
   const nB = ((idx * 3) % 11) + 1;
@@ -245,19 +277,56 @@ function generateRustExercise(idx: number): Exercise {
     };
   }
 
+  if (mode === 5) {
+    return {
+      id,
+      kind: 'order_lines',
+      prompt: `Assemble a safe Rust helper that validates \`${v}\` before scaling by ${nB} (#${idx + 1}).`,
+      correctLines: [
+        `pub fn scale_${v}(${v}: i32) -> Option<i32> {`,
+        `    if ${v} < 0 { return None; }`,
+        `    ${v}.checked_mul(${nB})`,
+        `}`,
+      ],
+      hint: 'Signature first, negative guard second, checked multiplication third, closing brace last.',
+      explanation: 'Checking invalid input early and using `checked_mul` avoids silent overflow panics in robotics calculations.',
+      dimension: 'implementation',
+    };
+  }
+
+  if (mode === 6) {
+    return {
+      id,
+      kind: 'multiple_choice',
+      prompt: `[${z2p.topic} · #${idx + 1}] ${z2p.q}`,
+      options: [
+        { id: 'a', label: z2p.a },
+        { id: 'b', label: z2p.b },
+        { id: 'c', label: z2p.c },
+      ],
+      correctOptionId: 'a',
+      hint: `Apply core Rust rules for ${z2p.topic}.`,
+      explanation: z2p.why,
+      dimension: 'conceptual',
+    };
+  }
+
+  const shifted = (nA * 2) + (idx % 5);
   return {
     id,
-    kind: 'order_lines',
-    prompt: `Assemble a safe Rust helper that validates \`${v}\` before scaling by ${nB}.`,
-    correctLines: [
-      `pub fn scale_${v}(${v}: i32) -> Option<i32> {`,
-      `    if ${v} < 0 { return None; }`,
-      `    ${v}.checked_mul(${nB})`,
-      `}`,
+    kind: 'output_prediction',
+    prompt: `Trace shadowing & expression evaluation on \`${v}\` (#${idx + 1}): what is returned?`,
+    codeContext: `let ${v} = ${nA};\nlet ${v} = ${v} * 2;\nlet ${v} = ${v} + ${idx % 5};\n${v}`,
+    language: 'rust',
+    options: [
+      { id: 'a', label: `${shifted}` },
+      { id: 'b', label: `${nA + (idx % 5)}` },
+      { id: 'c', label: 'Compile error: cannot shadow binding' },
     ],
-    hint: 'Signature first, negative guard second, checked multiplication third, closing brace last.',
-    explanation: 'Checking invalid input early and using `checked_mul` avoids silent overflow panics in robotics calculations.',
-    dimension: 'implementation',
+    correctOptionId: 'a',
+    hint: 'Each `let` shadows the prior binding and omits `;` on the tail return expression.',
+    explanation: `\`${nA} * 2 = ${nA * 2}\`, then adding \`${idx % 5}\` evaluates to \`${shifted}\`.`,
+    dimension: 'syntax',
   };
 }
 
@@ -451,14 +520,15 @@ function generateIntegratedExercise(idx: number): Exercise {
 }
 
 export function getExerciseFromBank(track: TrackId, index: number): Exercise {
-  const safeIdx = ((index % EXERCISES_PER_TRACK) + EXERCISES_PER_TRACK) % EXERCISES_PER_TRACK;
+  const limit = getTrackExerciseCount(track);
+  const safeIdx = ((index % limit) + limit) % limit;
   if (track === 'rust') return generateRustExercise(safeIdx);
   if (track === 'ros2') return generateRos2Exercise(safeIdx);
   return generateIntegratedExercise(safeIdx);
 }
 
 /**
- * Deterministically samples a varied batch of exercises from a track's 1,200+ bank.
+ * Deterministically samples a varied batch of exercises from a track's bank.
  */
 export function sampleDrillSession(
   track: TrackId,
@@ -466,12 +536,13 @@ export function sampleDrillSession(
   seed = Date.now(),
   kindFilter: ExerciseKind | 'all' = 'all'
 ): Exercise[] {
+  const limit = getTrackExerciseCount(track);
   const results: Exercise[] = [];
   const used = new Set<number>();
   let cursor = 0;
 
-  while (results.length < count && cursor < EXERCISES_PER_TRACK * 2) {
-    const idx = hashSeed(seed + cursor * 37) % EXERCISES_PER_TRACK;
+  while (results.length < count && cursor < limit * 2) {
+    const idx = hashSeed(seed + cursor * 37) % limit;
     cursor += 1;
     if (used.has(idx)) continue;
     used.add(idx);
@@ -484,9 +555,10 @@ export function sampleDrillSession(
 
 /** Returns exact count of unique exercises matching a filter in a track bank. */
 export function countExercisesInBank(track: TrackId, kindFilter: ExerciseKind | 'all' = 'all'): number {
-  if (kindFilter === 'all') return EXERCISES_PER_TRACK;
+  const limit = getTrackExerciseCount(track);
+  if (kindFilter === 'all') return limit;
   let total = 0;
-  for (let i = 0; i < EXERCISES_PER_TRACK; i++) {
+  for (let i = 0; i < limit; i++) {
     if (getExerciseFromBank(track, i).kind === kindFilter) total += 1;
   }
   return total;

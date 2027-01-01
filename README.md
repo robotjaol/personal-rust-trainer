@@ -20,7 +20,7 @@ An open-source, local-first interactive learning studio for **Rust systems progr
     8. *Macros, Unsafe, Atomics & `no_std` Pro* — `macro_rules!`, `proc_macro_derive`, `unsafe`/C FFI contracts, lock-free `Ordering`, `#![no_std]` & `heapless`.
   - **ROS 2 Robotics (14 lessons · Humble · Iron · Jazzy):** Workspaces, executors, DDS QoS, services/actions, lifecycle nodes, TF2, URDF, Nav2, `robot_localization`, `ros2_control`, `rmw_zenoh`, SROS2, and Behavior Trees.
   - **Integrated Engineering Capstones (5 lessons):** Pure `robot_core` + thin `rclrs`/`r2r` hexagonal splits and lock-free real-time hardware bridges.
-- **4,500+ Interactive Practice Drills (1,500+ per track)** — Unlimited combo & XP drills across concept checks, output tracing, debugging, fill-in-the-blank syntax, and line ordering (zero heart limits).
+- **8,000+ Interactive Practice Drills (5,000+ Rust · 1,500+ ROS 2 · 1,500+ Integrated)** — Unlimited combo & XP drills across concept checks, output tracing, debugging, fill-in-the-blank syntax, and line ordering (zero heart limits).
 - **W3Schools-Style Interactive Rust Syntax Lab** — 18 searchable chapters grouped from *Basics* to *Systems & Concurrency* with editable "Try It Yourself" verification.
 - **36 Mini Projects with End-to-End Guidelines** — 12 Rust, 12 ROS 2, and 12 Integrated builds, each with objective, scaffold commands, file tree, phased implementation spec, starter blueprint, verification commands, binary acceptance criteria, pitfalls, and persistent checklists.
 - **Interactive Code Lab & ROS 2 Simulation Lab** — Deterministic Rust rule diagnostics, live DDS QoS compatibility inspector, animated pub/sub topology graph, action lifecycle state machine, and 2D TF2 rigid-body transform playground.
@@ -76,7 +76,7 @@ npm run dev
 ```text
 src/
 ├── components/       # UI primitives, Layout, GuidedTour, AnswerOverlay, RustSyntaxLib, CodeBlock
-├── data/             # Curricula, 4,500+ exercise generator, 36 project guidelines, syntax lab, glossary
+├── data/             # Curricula, 8,000+ exercise generator, 36 project guidelines, syntax lab, glossary
 ├── engine/           # Pure logic: progression, SM-2 spaced repetition, DDS QoS, TF2 math, Rust checks, search
 ├── pages/            # Overview, Paths, Lesson, Practice, Projects, Review, CodeLab, Ros2Lab, Reference, Settings
 ├── state/            # Local-first AppContext & hash router
